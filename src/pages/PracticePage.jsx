@@ -9,6 +9,7 @@ function PracticePage() {
   const [role, setRole] = useState("");
   const [jdText, setJdText] = useState("");
   const [error, setError] = useState("");
+  const [warning, setWarning] = useState("");
 
   function handleAnalyze(event) {
     event.preventDefault();
@@ -16,10 +17,15 @@ function PracticePage() {
       setError("Paste job description text to run analysis.");
       return;
     }
+    if (jdText.trim().length < 200) {
+      setWarning("This JD is too short to analyze deeply. Paste full JD for better output.");
+      return;
+    }
 
     const entry = createAnalysisEntry({ company, role, jdText });
     saveToHistory(entry);
     setError("");
+    setWarning("");
     navigate(`/results?id=${entry.id}`);
   }
 
@@ -64,12 +70,14 @@ function PracticePage() {
                 rows={14}
                 value={jdText}
                 onChange={(event) => setJdText(event.target.value)}
+                required
                 className="w-full rounded-lg border border-indigo-100 bg-white px-4 py-3 text-sm outline-none ring-primary transition focus:ring-2"
                 placeholder="Paste full JD text here..."
               />
             </label>
 
             {error ? <p className="text-sm font-medium text-rose-600">{error}</p> : null}
+            {warning ? <p className="text-sm font-medium text-amber-700">{warning}</p> : null}
 
             <div className="flex items-center gap-3">
               <button

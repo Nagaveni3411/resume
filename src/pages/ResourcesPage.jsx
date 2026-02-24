@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
-import { getHistory, setSelectedAnalysisId } from "../lib/analysis";
+import { getHistoryLoadInfo, setSelectedAnalysisId } from "../lib/analysis";
 
 function ResourcesPage() {
   const navigate = useNavigate();
   const [history, setHistory] = useState([]);
+  const [warning, setWarning] = useState("");
 
   useEffect(() => {
-    setHistory(getHistory());
+    const { entries, hadCorrupted } = getHistoryLoadInfo();
+    setHistory(entries);
+    if (hadCorrupted) {
+      setWarning("One saved entry couldn't be loaded. Create a new analysis.");
+    }
   }, []);
 
   function openResult(id) {
@@ -23,6 +28,9 @@ function ResourcesPage() {
         <CardDescription>Saved analyses from localStorage. Click any entry to open results.</CardDescription>
       </CardHeader>
       <CardContent>
+        {warning ? (
+          <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">{warning}</div>
+        ) : null}
         {history.length === 0 ? (
           <div className="rounded-lg border border-indigo-100 bg-indigo-50/40 p-4 text-sm text-slate-700">
             No history yet. Run a JD analysis from Practice.
@@ -41,7 +49,7 @@ function ResourcesPage() {
                   <p className="text-xs text-slate-500">{new Date(entry.createdAt).toLocaleString()}</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-semibold text-primary">{entry.readinessScore}/100</span>
+                  <span className="text-sm font-semibold text-primary">{entry.finalScore}/100</span>
                   <button
                     type="button"
                     onClick={() => openResult(entry.id)}
